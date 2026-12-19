@@ -1,8 +1,30 @@
-# GDIDie 2.0.0
+<p align="center"><img src="assets/gdidie.png" width="148" height="148" alt="GDIDie fingerprint shield"></p>
+
+# GDIDie 2.1.0
 
 GDIDie is a Windows privacy configuration utility. It can preview selected service startup, hosts, local firewall and Windows policy changes, journal their original values and restore changes it owns. The default command checks a local v2 configuration. It makes no API calls.
 
 **Release candidate.** The fixture suite covers recovery in PowerShell 5.1 and 7. Validate on a disposable Windows VM before using a system-changing mode. No claim of anonymity or complete suppression of identifiers is made. The tool cannot establish what an external service has stored.
+
+## Set up Jev (optional)
+
+GDIDie works offline without an account. For AI-assisted diagnostic triage, [create a TypeSafe key](https://console.typesafe.ai/keys) and run the wizard in a normal Windows PowerShell session under the account that will use it.
+
+~~~powershell
+.\Suppress-GDID.ps1 -SetupJev
+~~~
+
+Paste your key at the masked prompt. Leave it blank to cancel. The wizard checks access to jev-latest using the [TypeSafe model list](https://docs.typesafe.ai/api/list-models) before saving it in Windows Credential Manager. This sends an authenticated GET with no diagnostic body. It does not request an inference. Re-run setup to replace a key. A failed validation leaves the previous entry intact.
+
+| Command | Behavior |
+|---|---|
+| -JevStatus | Show the active key source and whether a local key exists. No network request. |
+| -TestJev | Check the active key with TypeSafe and confirm access to jev-latest. |
+| -PreviewJev | Show the proposed JSON body locally. Works with Verify (default), Plan or LegacyReview. |
+| -UseJev | Request one advisory classification when the report has recognized tags. |
+| -RemoveJevKey | Confirm removal of only the saved Windows entry. Revoke the provider key separately if needed. |
+
+The environment variable TYPESAFE_API_KEY overrides a saved key. Setup and removal never modify the environment. If both exist, -TestJev tests the environment key. To use the saved key, launch a shell without the variable. Setup and removal accept -WhatIf for a dry run and -Force to skip the extra replacement or removal prompt. Setup always asks for masked input. The Jev settings commands do not require administrator rights.
 
 ## Start here
 
@@ -28,7 +50,7 @@ If v1 was installed, read [the transition guide](docs/Recovery.md) first. The v2
 | -Undo -Confirm | Restores recorded changes from the primary baseline in reverse order. |
 | -Recover -Confirm | Uses the backup with the original journal digest if the primary copy is unusable. |
 
-Only Plan and LegacyReview can run without elevation. The default is Verify. All mutating modes honor WhatIf and Confirm. Use Plan for a resource list. Apply accepts -RestorePoint to request an additional Windows restore point before starting. An unsupported cmdlet, warning or failure cancels that operation. Only use the switch on systems that support it.
+Among these Windows operations, only Plan and LegacyReview can run without elevation. The default is Verify. All mutating modes honor WhatIf and Confirm. Use Plan for a resource list. Apply accepts -RestorePoint to request an additional Windows restore point before starting. An unsupported cmdlet, warning or failure cancels that operation. Only use the switch on systems that support it.
 
 - No scheduled task is created. The old -NoPersist switch remains accepted. Service startup configuration changes take effect on restart. Running services are left alone.
 - Apply configures CDPSvc, CDPUserSvc, DoSvc, DiagTrack and dmwappushservice startup, the hosts names in Private/Defaults.ps1, three service-specific firewall rules and four Windows activity policies. Windows Update delivery, device sync, notifications, troubleshooting and managed policy compliance may be affected.
@@ -51,8 +73,8 @@ Only Plan and LegacyReview can run without elevation. The default is Verify. All
 
 ~~~powershell
 Import-Module .\GDIDie.psd1
-# Preview the exact diagnostic tags locally
-Get-GdidAdvice -Text 'Rollback failed after a state error'
+# Inspect the JSON request locally, without reading a key or contacting TypeSafe
+Get-GdidAdvice -Text 'Rollback failed after a state error' -PreviewJev
 # Opt into a single analysis of those tags
 Get-GdidAdvice -Text 'Rollback failed after a state error' -UseJev
 ~~~
@@ -68,11 +90,11 @@ For opt-in GitHub issue triage, a maintainer can configure the TYPESAFE_API_KEY 
 ~~~powershell
 .\Tests\Run-Tests.ps1
 .\Tests\Smoke-Test.ps1
-Invoke-Pester -Path .\Tests\Adapters.Tests.ps1
+Invoke-Pester -Path .\Tests\*.Tests.ps1
 .\Tools\Build.ps1 -Destination .\GDIDie-standalone.ps1
 ~~~
 
-Run tests in a separate PowerShell process. The suite replaces the Windows adapter with in-memory resources, writes real journals in a unique temp directory and mocks Jev. The separate Tests/Live-Jev.ps1 -UseJev command sends one synthetic request. CI never runs it. Build accepts an optional -SigningThumbprint for an existing trusted code-signing certificate and returns SHA-256. A checksum detects corruption but does not authenticate a publisher.
+Run tests in a separate PowerShell process with Pester 5. The suite replaces the Windows adapter with in-memory resources, writes real journals in a unique temp directory and mocks TypeSafe. The Windows integration test saves and removes a synthetic credential under a unique test name. The separate Tests/Live-Jev.ps1 -UseJev command sends one synthetic inference request. CI never runs it. Build accepts an optional -SigningThumbprint for an existing trusted code-signing certificate and returns SHA-256. A checksum detects corruption but does not authenticate a publisher.
 
 See [recovery and migration](docs/Recovery.md), [test matrix](docs/Validation.md), [security boundaries](SECURITY.md) and [changes](CHANGELOG.md). SECURITY-AUDIT.md describes the historical v1.2 implementation. The optional DNS list and Pi-hole helper are separate v1 artifacts outside this transaction. DNS-over-HTTPS can use TCP 443, as described in [RFC 8484](https://www.rfc-editor.org/rfc/rfc8484.html#section-8.1).
 

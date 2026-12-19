@@ -9,7 +9,7 @@ function New-GdidReport($Mode,$Status,$Reason,$Checks=@()) {
         default { throw 'Unknown result' }
     }
     [pscustomobject]@{
-        Version='2.0.0'; Mode=$Mode; Status=$Status; ExitCode=$code; Reason=$Reason
+        Version='2.1.0'; Mode=$Mode; Status=$Status; ExitCode=$code; Reason=$Reason
         Checks=@($Checks); Advice=$null
     }
 }

@@ -2,6 +2,9 @@ $ErrorActionPreference='Stop'
 Import-Module "$PSScriptRoot\..\GDIDie.psd1" -Force
 $r=Invoke-GDIDie -Mode Apply -WhatIf -UseJev
 if ($r.Status -ne 'SKIPPED' -or $null -ne $r.Advice) { throw 'WhatIf failed' }
+$preview=Get-GdidAdvice -Text 'state error' -PreviewJev
+if ($preview.Status -ne 'PREVIEW') { throw 'Exported advice preview failed' }
+if ((Invoke-GdidJevSetting -Mode SetupJev -WhatIf).Status -ne 'SKIPPED') { throw 'Setup dry run failed' }
 . "$PSScriptRoot\..\Private\State.ps1"
 $acl=New-GdidAcl
 $rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])

@@ -8,7 +8,7 @@ $parts=foreach ($line in Get-Content -LiteralPath (Join-Path $root 'GDIDie.psm1'
         Get-Content -Raw -LiteralPath (Join-Path $root $Matches[1])
     }
 }
-if (@($parts).Count -ne 7) { throw 'Unexpected module layout' }
+if (@($parts).Count -ne 9) { throw 'Unexpected module layout' }
 $wrapper=Get-Content -LiteralPath (Join-Path $root 'Suppress-GDID.ps1')
 $source=foreach ($line in $wrapper) {
     if ($line -like 'Import-Module *') { $parts } else { $line }

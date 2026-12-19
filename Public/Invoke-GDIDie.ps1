@@ -2,13 +2,14 @@ function Invoke-GDIDie {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [ValidateSet('Verify','Plan','Apply','Test','Undo','Recover','LegacyReview')][string]$Mode='Verify',
-        [switch]$IncludeLoginLive,[switch]$RestorePoint,[switch]$UseJev,
+        [switch]$IncludeLoginLive,[switch]$RestorePoint,[switch]$UseJev,[switch]$PreviewJev,
         [string]$ExportReport
     )
     $ErrorActionPreference='Stop'
     if ($IncludeLoginLive -and $Mode -notin 'Apply','Plan') { throw 'IncludeLoginLive requires Apply or Plan' }
     if ($RestorePoint -and $Mode -ne 'Apply') { throw 'RestorePoint requires Apply' }
     $mutable=$Mode -notin 'Verify','Plan','LegacyReview'
+    if ($PreviewJev -and ($UseJev -or $mutable)) { throw 'PreviewJev requires a read-only mode without UseJev' }
     $stage='platform'
     $lock=$null
     $report=$null
@@ -58,10 +59,10 @@ function Invoke-GDIDie {
             finally { $lock.Dispose() }
         }
     }
-    if ($UseJev) {
+    if ($UseJev -or $PreviewJev) {
         $text = @($report.Status,$report.Reason)
         $text += @($report.Checks | Where-Object Result -NE 'PASS' | ForEach-Object { $_.Resource })
-        $report.Advice=Get-GdidAdvice -Text ($text -join ' ') -UseJev
+        $report.Advice=Get-GdidAdvice -Text ($text -join ' ') -UseJev:$UseJev -PreviewJev:$PreviewJev
     }
     if ($ExportReport -and $PSCmdlet.ShouldProcess($ExportReport,'Create new JSON report')) {
         $file=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ExportReport)

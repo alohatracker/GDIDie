@@ -6,7 +6,8 @@ function Assert([bool]$cond,[string]$name) {
 }
 
 
-foreach ($source in 'Defaults','Resources','State','Transactions','Jev','Legacy') { . "$PSScriptRoot\..\Private\$source.ps1" }
+foreach ($source in 'Defaults','Resources','State','Transactions','JevVault','Jev','Legacy') { . "$PSScriptRoot\..\Private\$source.ps1" }
+. "$PSScriptRoot\..\Public\Invoke-GdidJevSetting.ps1"
 Write-Host "hosts block helpers" -ForegroundColor Cyan
 $orig  = @('127.0.0.1 localhost','# a comment','10.0.0.1 nas')
 $names = @('dds.microsoft.com','activity.windows.com')
@@ -170,14 +171,41 @@ try {
     Assert (($payload | ConvertTo-Json -Depth 8) -notmatch 'Alice|192\.0|1234567|Users') 'no raw diagnostic input'
     Assert ((Get-GdidAdvice 'state error').Status -eq 'OFFLINE') 'advice local by default'
     Assert ((Get-GdidAdvice 'state error' -UseJev -WhatIf).Status -eq 'OFFLINE') 'WhatIf keeps Jev offline'
-    function Send-GdidJevRequest($Request) { return $script:mock }
+    $script:requests=0
+    $script:lookups=0
+    function Get-GdidVaultKey { $script:lookups++; return $null }
+    function Send-GdidJevRequest($Request,$Key,[switch]$ListModels) {
+        $script:requests++
+        if ($Key -isnot [Security.SecureString]) { throw 'Expected a secure credential' }
+        if (!$ListModels) { $script:wireBody=ConvertTo-GdidJevBody $Request }
+        return $script:mock
+    }
+    $preview=Get-GdidAdvice 'state error' -PreviewJev
+    Assert ($preview.Status -eq 'PREVIEW' -and !$script:requests -and !$script:lookups) 'offline preview avoids network and vault'
+    Assert-Exception { Get-GdidAdvice 'state error' -PreviewJev -UseJev } 'preview cannot opt into sending'
+    foreach ($m in 'SetupJev','TestJev','RemoveJevKey') {
+        Assert ((Invoke-GdidJevSetting -Mode $m -WhatIf).Status -eq 'SKIPPED') "dry run for $m"
+    }
+    Assert (!$script:requests -and !$script:lookups) 'dry runs skip keys and network'
     $previousKey=$env:TYPESAFE_API_KEY
     try {
         $env:TYPESAFE_API_KEY=$null
         Assert ((Get-GdidAdvice 'state error' -UseJev).Status -eq 'KEY_MISSING') 'missing key'
         $env:TYPESAFE_API_KEY='fake-test'
+        $script:mock=@{models=@(@{name='jev-latest'})}
+        $script:lookups=0
+        $result=Invoke-GdidJevSetting -Mode TestJev
+        Assert ($result.Status -eq 'PASS' -and !$script:lookups) 'environment precedence skips vault lookup'
+        Assert (($result | ConvertTo-Json) -notmatch 'fake-test') 'connection report never prints key'
+        $script:mock=@{http=401}
+        Assert ((Invoke-GdidJevSetting -Mode TestJev).Status -eq 'FAIL') 'account denied'
+        $script:mock=@{http=429}
+        Assert ((Invoke-GdidJevSetting -Mode TestJev).Status -eq 'INCONCLUSIVE') 'account rate limit'
+        $script:mock=@{models=@(@{name='other'})}
+        Assert ((Invoke-GdidJevSetting -Mode TestJev).Status -eq 'FAIL') 'missing model rejected'
         $script:mock=@{answers=@{category=@{type='choice';choice='recovery';confidence=0.9};severity=@{type='choice';choice='high';confidence=0.8}}}
         Assert ((Get-GdidAdvice 'state error' -UseJev).category -eq 'recovery') 'typed response accepted'
+        Assert ($script:wireBody -ceq $preview.Body) 'preview matches transmitted body'
         $script:mock.answers.category.choice='untrusted'
         Assert ((Get-GdidAdvice 'state error' -UseJev).Status -eq 'UNAVAILABLE') 'unknown choices rejected'
         $script:mock=@{http=429}
