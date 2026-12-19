@@ -12,12 +12,16 @@ permissions:
 
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Static analysis (PSScriptAnalyzer)
-        shell: powershell
+        shell: ${{ matrix.shell }}
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -RequiredVersion 1.25.0
@@ -27,21 +31,37 @@ jobs:
           Write-Host "Static analysis clean." -ForegroundColor Green
 
       - name: Unit tests
-        shell: powershell
+        shell: ${{ matrix.shell }}
         run: |
           .\Tests\Run-Tests.ps1
           if ($LASTEXITCODE -ne 0) { throw "Unit tests failed ($LASTEXITCODE)" }
 
-      - name: Smoke test (install-dir hardening on a real dir)
-        shell: powershell
+      - name: Smoke test (ACL builder, dry run and real temporary files)
+        shell: ${{ matrix.shell }}
         run: |
           .\Tests\Smoke-Test.ps1
           if ($LASTEXITCODE -ne 0) { throw "Smoke test failed ($LASTEXITCODE)" }
 
+      - name: Pester adapter tests
+        shell: ${{ matrix.shell }}
+        run: |
+          Save-Module Pester -Path $env:RUNNER_TEMP -RequiredVersion 5.7.1
+          Import-Module (Join-Path $env:RUNNER_TEMP 'Pester\5.7.1\Pester.psd1') -Force
+          $r=Invoke-Pester -Path ./Tests/Adapters.Tests.ps1 -PassThru
+          if ($r.FailedCount -or !$r.PassedCount) { throw 'Adapter fixtures failed' }
+
       - name: Parse check
-        shell: powershell
+        shell: ${{ matrix.shell }}
         run: |
           $errors = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\Suppress-GDID.ps1), [ref]$null, [ref]$errors) | Out-Null
           if ($errors) { $errors | ForEach-Object { Write-Host $_.Message }; throw "Parse errors" }
           Write-Host "Parse OK." -ForegroundColor Green
+      - name: Standalone package and WhatIf
+        shell: ${{ matrix.shell }}
+        run: |
+          $file=Join-Path $env:RUNNER_TEMP 'GDIDie-standalone.ps1'
+          ./Tools/Build.ps1 -Destination $file
+          $r=& $file -Apply -WhatIf -PassThru
+          if ($r.Status -ne 'SKIPPED') { throw 'Dry run failed' }
+          exit 0
