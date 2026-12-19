@@ -18,9 +18,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed' }
 ./Tests/Smoke-Test.ps1
 if ($LASTEXITCODE -ne 0) { throw 'Smoke tests failed' }
 
-Import-Module (Join-Path $ToolsPath 'Pester\5.7.1\Pester.psd1') -Force
-$result = Invoke-Pester -Path ./Tests/Adapters.Tests.ps1 -PassThru
-if ($result.Result -ne 'Passed' -or !$result.PassedCount) { throw 'Adapter fixtures failed' }
+# Analyzer discovery may already have loaded the runner's bundled Pester assembly.
+$shell = (Get-Process -Id $PID).Path
+& $shell -NoProfile -NonInteractive -File "$PSScriptRoot\Invoke-AdapterCI.ps1" -ToolsPath $ToolsPath
+if ($LASTEXITCODE -ne 0) { throw 'Adapter fixtures failed' }
 
 $file = Join-Path $ToolsPath ("GDIDie-{0}.ps1" -f [guid]::NewGuid())
 ./Tools/Build.ps1 -Destination $file

@@ -6,7 +6,6 @@ Describe 'Hosts adapter round trips' {
         . "$PSScriptRoot\..\Private\State.ps1"
         $HostsPath=Join-Path $TestDrive 'synthetic-hosts'
         if ((Split-Path -Parent $HostsPath) -ne $TestDrive) { throw 'Invalid temp directory' }
-        function Clear-DnsClientCache { throw 'Live DNS access is forbidden in fixtures' }
         Mock Clear-DnsClientCache {}
     }
     It 'restores a missing file, an empty file, a BOM and a non-ASCII comment exactly' {
