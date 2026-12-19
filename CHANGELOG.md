@@ -1,5 +1,11 @@
 # Changes
 
+## 2.1.0
+
+- Added optional masked Jev setup, model access testing, offline status and removal using per-user Windows Credential Manager storage.
+- Kept TYPESAFE_API_KEY precedence for automation. Added offline request previews and an opt-in setup hint for missing keys.
+- Added isolated credential tests and a fingerprint shield logo. The v2 state format and recovery procedure remain unchanged.
+
 ## 2.0.0 release candidate
 
 - Split the command wrapper, module, Windows adapter, transaction journal, legacy review and optional TypeSafe analysis.

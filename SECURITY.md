@@ -6,4 +6,8 @@ The threat model covers accidental loss of prior settings, concurrent runs, inpu
 
 Jev is an optional external advisory provider. No model result authorizes a system action. All generated classifications should be reviewed by a human. Keep API keys outside source, fixtures, exported diagnostics and logs.
 
+The wizard stores a Windows generic credential named GDIDie/TypeSafe/Jev for the current user on this computer. [Windows credential persistence](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw) is scoped to this machine. Other processes running as the same user can access generic credentials. The client must briefly materialize the bearer token in memory to authenticate. Do not run untrusted code in that account or enable request tracing while using real credentials.
+
+The model check uses GET /v1/models. Classification uses POST /v1/systemone. Both use HTTPS to api.typesafe.ai with redirects disabled. Neither request runs automatically on startup. Preview shows the classification body without authentication headers. Removal deletes the local credential only. If a key may have leaked, revoke it at TypeSafe and replace any environment or CI copies.
+
 Report sensitive issues privately to the repository owner. Share a minimal synthetic reproduction and release version. Do not publish credentials, raw state, hosts files, complete logs or identifiers.
