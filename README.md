@@ -1,10 +1,19 @@
 <p align="center"><img src="assets/gdidie.png" width="148" height="148" alt="GDIDie fingerprint shield"></p>
 
-# GDIDie 2.1.0
+# GDIDie v2.1.0
 
-GDIDie is a Windows privacy configuration utility. It can preview selected service startup, hosts, local firewall and Windows policy changes, journal their original values and restore changes it owns. The default command checks a local v2 configuration. It makes no API calls.
+GDIDie lets you preview, apply and undo changes to Windows privacy settings. The default command checks your local configuration without making API calls.
 
-**Release candidate.** The fixture suite covers recovery in PowerShell 5.1 and 7. Validate on a disposable Windows VM before using a system-changing mode. No claim of anonymity or complete suppression of identifiers is made. The tool cannot establish what an external service has stored.
+## Official v2.1.0 release
+
+**[Download the standalone PowerShell script](https://github.com/alohatracker/GDIDie/releases/download/v2.1.0/Suppress-GDID.ps1)** · **[Download SHA-256 checksums](https://github.com/alohatracker/GDIDie/releases/download/v2.1.0/SHA256SUMS.txt)**
+
+Save both files in the same folder and follow the [verification steps in the release notes](https://github.com/alohatracker/GDIDie/releases/tag/v2.1.0) before running the script.
+
+> [!WARNING]
+> The v2.1.0 script is unsigned. Automated tests passed on Windows and Linux. Elevated end-to-end testing on Windows 10 and 11 virtual machines was skipped. A checksum verifies file integrity only.
+
+GDIDie cannot guarantee anonymity, prevent every identifier from leaving your device or determine what an external service has stored.
 
 ## Set up Jev (optional)
 
