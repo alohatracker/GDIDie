@@ -11,37 +11,41 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  windows:
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Static analysis (PSScriptAnalyzer)
-        shell: powershell
+      - name: Save pinned test tools for both shells
+        id: tools
+        shell: pwsh
         run: |
-          Set-PSRepository PSGallery -InstallationPolicy Trusted
-          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -RequiredVersion 1.25.0
-          $findings = Invoke-ScriptAnalyzer -Path . -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
-          $findings | Format-Table -AutoSize
-          if ($findings) { throw "PSScriptAnalyzer reported $($findings.Count) finding(s)" }
-          Write-Host "Static analysis clean." -ForegroundColor Green
+          Save-Module PSScriptAnalyzer -Path $env:RUNNER_TEMP -RequiredVersion 1.25.0
+          Save-Module Pester -Path $env:RUNNER_TEMP -RequiredVersion 5.7.1
 
-      - name: Unit tests
+      - name: Windows PowerShell 5.1
         shell: powershell
-        run: |
-          .\Tests\Run-Tests.ps1
-          if ($LASTEXITCODE -ne 0) { throw "Unit tests failed ($LASTEXITCODE)" }
+        run: ./Tests/Invoke-WindowsCI.ps1 -ToolsPath $env:RUNNER_TEMP
 
-      - name: Smoke test (install-dir hardening on a real dir)
-        shell: powershell
-        run: |
-          .\Tests\Smoke-Test.ps1
-          if ($LASTEXITCODE -ne 0) { throw "Smoke test failed ($LASTEXITCODE)" }
+      - name: PowerShell 7
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        shell: pwsh
+        run: ./Tests/Invoke-WindowsCI.ps1 -ToolsPath $env:RUNNER_TEMP
 
-      - name: Parse check
-        shell: powershell
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Check shell helper and JSON schema syntax
+        shell: bash
         run: |
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\Suppress-GDID.ps1), [ref]$null, [ref]$errors) | Out-Null
-          if ($errors) { $errors | ForEach-Object { Write-Host $_.Message }; throw "Parse errors" }
-          Write-Host "Parse OK." -ForegroundColor Green
+          bash -n pihole-add-gdid.sh
+          shellcheck pihole-add-gdid.sh
+          python3 -m json.tool Schemas/state.schema.json >/dev/null
+
+      - name: Run portable fixture tests
+        shell: pwsh
+        run: ./Tests/Run-Tests.ps1

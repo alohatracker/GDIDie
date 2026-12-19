@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GDIDie immutable baseline",
+  "type": "object",
+  "required": ["Schema", "Id", "Kind", "IncludeLoginLive", "Entries"],
+  "properties": {
+    "Schema": {"const": 2},
+    "Id": {"type":"string","pattern":"^[a-f0-9]{32}$"},
+    "Kind": {"enum":["Apply","Test"]},
+    "IncludeLoginLive": {"type":"boolean"},
+    "Entries": {
+      "type":"array",
+      "items":{
+        "type":"object",
+        "required":["Key","Before"],
+        "properties":{
+          "Key":{"enum":["Service:CDPSvc","Service:DoSvc","Service:DiagTrack","Service:dmwappushservice","Service:CDPUserSvc","PolicyKey","Policy:EnableCdp","Policy:UploadUserActivities","Policy:PublishUserActivities","Policy:EnableActivityFeed","Hosts","Firewall:CDPSvc","Firewall:DoSvc","Firewall:DiagTrack"]},
+          "Before":{"type":"string"}
+        }
+      }
+    }
+  },
+  "if":{"properties":{"Kind":{"const":"Apply"}}},
+  "then":{"properties":{"Entries":{"minItems":14,"maxItems":14}}},
+  "else":{"properties":{"IncludeLoginLive":{"const":false},"Entries":{"minItems":2,"maxItems":2}}}
+}
