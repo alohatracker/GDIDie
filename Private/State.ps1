@@ -152,7 +152,7 @@ function Complete-GdidSession {
 }
 function Write-GdidAudit($Mode,$Status) {
     $filename = 'audit-' + [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss-fffffff') + '.json'
-    $entry = @{mode=$Mode; status=$Status; version='2.1.0'}
+    $entry = @{mode=$Mode; status=$Status; version='2.1.1'}
     Write-GdidFile (Join-Path $Store $filename) $Utf8.GetBytes(($entry | ConvertTo-Json -Compress))
     Get-ChildItem -LiteralPath $Store -File -Filter 'audit-*.json' |
         Where-Object Name -Match '^audit-\d{8}-\d{6}-\d{7}\.json$' |

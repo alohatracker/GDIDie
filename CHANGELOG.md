@@ -1,5 +1,12 @@
 # Changes
 
+## 2.1.1
+
+- Fixed a false pass in Verify and repeat Apply when the recovery backup was missing or damaged. The new `RecoveryBackup` result reports failures separately from settings drift. The v2 journal format is unchanged.
+- Added regression tests for damaged and missing backups, simultaneous drift and a restored backup.
+- Explained sensitive hosts data in recovery files and linked TypeSafe's retention policy before optional Jev key entry.
+- Published the [Windows 11 results](docs/Windows11.md) for v2.1.0 and the preview backup check, including recovery boot and runtime limitations.
+
 ## 2.1.0
 
 - Added optional masked Jev setup, model access testing, offline status and removal using per-user Windows Credential Manager storage.

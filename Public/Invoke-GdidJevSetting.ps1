@@ -54,6 +54,7 @@ function Invoke-GdidJevSetting {
             Write-Host 'GDIDie  |  Optional Jev setup' -ForegroundColor Cyan
             Write-Host 'Create a TypeSafe key at https://console.typesafe.ai/keys'
             Write-Host 'Your entry will be checked at api.typesafe.ai/v1/models without sending diagnostics.'
+            Write-Host 'TypeSafe publishes no fixed standard retention period. Review https://help.typesafe.ai/articles/5974925716 before continuing.'
             Write-Host 'A valid key is saved for this Windows account on this PC. Advice stays opt-in.'
             if ($hasEnvironment) { Write-Host $override -ForegroundColor Yellow }
             if ($stored -and !$Force -and !$PSCmdlet.ShouldContinue('Replace the saved key after successful validation?','Replace Jev key')) {
