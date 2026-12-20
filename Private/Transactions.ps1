@@ -9,7 +9,7 @@ function New-GdidReport($Mode,$Status,$Reason,$Checks=@()) {
         default { throw 'Unknown result' }
     }
     [pscustomobject]@{
-        Version='2.1.0'; Mode=$Mode; Status=$Status; ExitCode=$code; Reason=$Reason
+        Version='2.1.1'; Mode=$Mode; Status=$Status; ExitCode=$code; Reason=$Reason
         Checks=@($Checks); Advice=$null
     }
 }
@@ -33,9 +33,24 @@ function Get-GdidVerification($Session) {
         return New-GdidReport Verify INCONCLUSIVE 'Interrupted transaction. Review and use Undo.'
     }
     $checks = @(Get-GdidCheck $Session.Plan)
-    if ($checks.Result -contains 'FAIL') { return New-GdidReport Verify FAIL 'Configuration drift' $checks }
+    # Verify both copies against the same journal. Never restore during verification.
+    $backupOk = $false
+    try {
+        $copy = Read-GdidSession -Backup
+        $backupOk = $null -ne $copy -and $copy.Digest -ceq $Session.Digest -and
+            $copy.Plan.Id -ceq $Session.Plan.Id -and $copy.Phase -ceq $Session.Phase
+    } catch { $backupOk = $false }
+    $drift = $checks.Result -contains 'FAIL'
+    $backupResult = if ($backupOk) { 'PASS' } else { 'FAIL' }
+    $checks += [pscustomobject]@{Resource='RecoveryBackup';Result=$backupResult}
+    if (!$backupOk) {
+        $why = 'Could not verify recovery backup. Preserve the primary state before making changes.'
+        if ($drift) { $why = 'Configuration drift. ' + $why }
+        return New-GdidReport Verify FAIL $why $checks
+    }
+    if ($drift) { return New-GdidReport Verify FAIL 'Configuration drift' $checks }
     if ($checks.Result -contains 'SKIPPED') { return New-GdidReport Verify INCONCLUSIVE 'Service absent' $checks }
-    New-GdidReport Verify PASS 'Recorded configuration matches. Runtime and network behavior are separate.' $checks
+    New-GdidReport Verify PASS 'Settings and backup match. Runtime and identifier transmission were not measured.' $checks
 }
 function Undo-GdidSession($Session) {
     $ErrorActionPreference='Stop'

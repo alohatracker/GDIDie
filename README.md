@@ -1,17 +1,17 @@
 <p align="center"><img src="assets/gdidie.png" width="148" height="148" alt="GDIDie fingerprint shield"></p>
 
-# GDIDie v2.1.0
+# GDIDie v2.1.1
 
 GDIDie lets you preview, apply and undo changes to Windows privacy settings. The default command checks your local configuration without making API calls.
 
-## Official v2.1.0 release
+## Official v2.1.1 release
 
-**[Download the standalone PowerShell script](https://github.com/alohatracker/GDIDie/releases/download/v2.1.0/Suppress-GDID.ps1)** · **[Download SHA-256 checksums](https://github.com/alohatracker/GDIDie/releases/download/v2.1.0/SHA256SUMS.txt)**
+**[Download the standalone PowerShell script](https://github.com/alohatracker/GDIDie/releases/download/v2.1.1/Suppress-GDID.ps1)** · **[Download SHA-256 checksums](https://github.com/alohatracker/GDIDie/releases/download/v2.1.1/SHA256SUMS.txt)**
 
-Save both files in the same folder and follow the [verification steps in the release notes](https://github.com/alohatracker/GDIDie/releases/tag/v2.1.0) before running the script.
+Save both files in the same folder and follow the [verification steps in the release notes](https://github.com/alohatracker/GDIDie/releases/tag/v2.1.1) before running the script.
 
 > [!WARNING]
-> The v2.1.0 script is unsigned. Automated tests passed on Windows and Linux. Elevated end-to-end testing on Windows 10 and 11 virtual machines was skipped. A checksum verifies file integrity only.
+> The v2.1.1 script is unsigned. A checksum verifies file integrity only. The [Windows 11 test](docs/Windows11.md) covered v2.1.0 and a preview of the backup check. It did not measure identifier transmission. The final v2.1.1 build has no full Windows 10 or 11 VM run.
 
 GDIDie cannot guarantee anonymity, prevent every identifier from leaving your device or determine what an external service has stored.
 
@@ -53,13 +53,15 @@ If v1 was installed, read [the transition guide](docs/Recovery.md) first. The v2
 |---|---|
 | -LegacyReview | Reports coverage of known v1 service and policy values. Never imports guessed defaults. |
 | -Plan | Reads current configuration and lists proposed changes. An existing session takes priority. |
-| -Verify | Compares the active v2 baseline's expected settings with current settings. No probes. |
+| -Verify | Checks current settings and the recovery backup against the active baseline and journal. No network probes. |
 | -Apply -Confirm | Writes a verified snapshot before changing settings. Repeating the same request verifies the existing installation. |
 | -Test -Confirm | Runs a temporary journaled test with two hosts entries and one firewall rule. Contacts activity.windows.com and aad.cs.dds.microsoft.com for before, after and restored TCP measurements. |
 | -Undo -Confirm | Restores recorded changes from the primary baseline in reverse order. |
 | -Recover -Confirm | Uses the backup with the original journal digest if the primary copy is unusable. |
 
 Among these Windows operations, only Plan and LegacyReview can run without elevation. The default is Verify. All mutating modes honor WhatIf and Confirm. Use Plan for a resource list. Apply accepts -RestorePoint to request an additional Windows restore point before starting. An unsupported cmdlet, warning or failure cancels that operation. Only use the switch on systems that support it.
+
+**Recovery privacy.** Both baseline files include a recoverable copy of the original hosts file, which can contain private names and addresses. Keep them local. If `RecoveryBackup` fails, preserve the primary state and journal. See the [recovery guide](docs/Recovery.md). Verify does not repair or replace either copy.
 
 - No scheduled task is created. The old -NoPersist switch remains accepted. Service startup configuration changes take effect on restart. Running services are left alone.
 - Apply configures CDPSvc, CDPUserSvc, DoSvc, DiagTrack and dmwappushservice startup, the hosts names in Private/Defaults.ps1, three service-specific firewall rules and four Windows activity policies. Windows Update delivery, device sync, notifications, troubleshooting and managed policy compliance may be affected.
@@ -77,6 +79,8 @@ Among these Windows operations, only Plan and LegacyReview can run without eleva
 | 5 | ROLLBACK_FAILED |
 
 ## Optional Jev advice
+
+Setup and TestJev send authenticated requests. Analysis is optional. [TypeSafe's retention policy](https://help.typesafe.ai/articles/5974925716-how-is-submitted-data-used-or-retained) gives no fixed standard retention period. Confirm [zero data retention](https://help.typesafe.ai/articles/9520184411) in your organization before relying on it.
 
 [TypeSafe Jev](https://docs.typesafe.ai/api/system-one) is off by default. A configured TYPESAFE_API_KEY alone never opts you in. Only -UseJev requests external analysis. A request may incur provider charges. HTTPS reveals ordinary connection metadata, including the caller's source IP, to the provider.
 

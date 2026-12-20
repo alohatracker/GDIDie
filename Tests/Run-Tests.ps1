@@ -104,6 +104,20 @@ try {
     $prior=$writes
     Assert ((Invoke-Fixture Apply).Status -eq 'PASS' -and $prior -eq $writes) 'repeat apply performs no writes'
     Assert ((Invoke-Fixture Verify).Status -eq 'PASS') 'all expected settings match'
+    $copyPath=Join-Path $Store 'backup.json'
+    $intact=[IO.File]::ReadAllBytes($copyPath)
+    [IO.File]::WriteAllText($copyPath,'{}')
+    $brokenCopy=Invoke-Fixture Verify
+    Assert ($brokenCopy.Status -eq 'FAIL' -and $brokenCopy.ExitCode -eq 1 -and
+        @($brokenCopy.Checks | Where-Object { $_.Resource -eq 'RecoveryBackup' -and $_.Result -eq 'FAIL' }).Count -eq 1) 'bad backup has distinct failure'
+    Assert ((Invoke-Fixture Apply).Status -eq 'FAIL' -and $prior -eq $writes) 'repeat Apply warns about damaged backup without rewriting settings'
+    [IO.File]::Delete($copyPath)
+    Assert ((Invoke-Fixture Verify).Status -eq 'FAIL' -and ![IO.File]::Exists($copyPath)) 'missing backup fails without recreation'
+    $machine['Policy:UploadUserActivities']='1'
+    Assert (@((Invoke-Fixture Verify).Checks | Where-Object Result -eq 'FAIL').Count -eq 2) 'configuration and backup failures both visible'
+    $machine['Policy:UploadUserActivities']='0'
+    [IO.File]::WriteAllBytes($copyPath,$intact)
+    Assert ((Invoke-Fixture Verify).Status -eq 'PASS') 'intact backup verifies after replacement'
     $machine['Policy:UploadUserActivities']='1'
     Assert ((Invoke-Fixture Verify).Status -eq 'FAIL') 'policy drift detected'
     Assert ((Invoke-Fixture Undo).Status -eq 'ROLLBACK_FAILED') 'conflict reported'

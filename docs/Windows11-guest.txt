@@ -1,0 +1,36 @@
+LAB 2026-12-19T14:59:06 START Clean Admin=True PS=5.1.26100.9444 OS=10.0.26300.0
+LAB 2026-12-19T14:59:35 Image=Microsoft Windows 11 Enterprise Evaluation Boot=2026-12-19T14:56:54 Digest=Verified
+LAB 2026-12-19T15:00:01 Initial CDPSvc=Automatic/Running CDPUserSvc=Automatic/Stopped DoSvc=Automatic/Running DiagTrack=Automatic/Running dmwappushservice=Manual/Stopped
+LAB 2026-12-19T15:00:02 RELEASE Verify INCONCLUSIVE exit=3 checks=0 flagged= reason=No active v2 baseline
+LAB 2026-12-19T15:00:07 RELEASE Plan PASS exit=0 checks=14 flagged= reason=Proposed changes only
+LAB 2026-12-19T15:00:07 RELEASE DryRun SKIPPED exit=4 checks=0 flagged= reason=No changes authorized. Use Plan to inspect the proposed configuration.
+LAB 2026-12-19T15:00:10 AfterPreview compared=13 differences=0 keys=
+LAB 2026-12-19T15:00:16 RELEASE Test INCONCLUSIVE exit=3 checks=0 flagged= reason=Network baseline unavailable. No modifications.
+LAB 2026-12-19T15:00:19 AfterOfflineTest compared=13 differences=0 keys=
+LAB 2026-12-19T15:00:38 RELEASE Apply PASS exit=0 checks=14 flagged= reason=Configuration saved. Restart Windows for startup settings to take effect.
+LAB 2026-12-19T15:00:43 RELEASE Apply PASS exit=0 checks=14 flagged= reason=Recorded configuration matches. Runtime and network behavior are separate.
+LAB 2026-12-19T15:00:48 RELEASE Verify PASS exit=0 checks=14 flagged= reason=Recorded configuration matches. Runtime and network behavior are separate.
+LAB 2026-12-19T15:00:49 RELEASE Test SKIPPED exit=4 checks=0 flagged= reason=Active transaction. Inspect Verify and Undo before changing profiles.
+LAB 2026-12-19T15:00:53 PROPOSED Verify PASS exit=0 checks=15 flagged= reason=Settings and backup match. Runtime and identifier transmission were not measured.
+LAB 2026-12-19T15:00:53 StateMatchesBackup=True PrivateACL=True
+LAB 2026-12-19T15:00:53 REBOOT to Applied
+LAB 2026-12-19T15:02:14 START Applied Admin=True PS=5.1.26100.9444 OS=10.0.26300.0
+LAB 2026-12-19T15:02:35 Boot=2026-12-19T15:01:14
+LAB 2026-12-19T15:02:36 AfterReboot CDPSvc=Disabled/Stopped CDPUserSvc=Disabled/Stopped DoSvc=Disabled/Stopped DiagTrack=Disabled/Stopped dmwappushservice=Disabled/Stopped
+LAB 2026-12-19T15:02:52 RELEASE Verify PASS exit=0 checks=14 flagged= reason=Recorded configuration matches. Runtime and network behavior are separate.
+LAB 2026-12-19T15:02:56 PROPOSED Verify PASS exit=0 checks=15 flagged= reason=Settings and backup match. Runtime and identifier transmission were not measured.
+LAB 2026-12-19T15:02:56 Temporary backup absence
+LAB 2026-12-19T15:03:00 RELEASE Verify PASS exit=0 checks=14 flagged= reason=Recorded configuration matches. Runtime and network behavior are separate.
+LAB 2026-12-19T15:03:04 PROPOSED Verify FAIL exit=1 checks=15 flagged=RecoveryBackup reason=Could not verify recovery backup. Preserve the primary state before making changes.
+LAB 2026-12-19T15:03:08 PROPOSED Verify PASS exit=0 checks=15 flagged= reason=Settings and backup match. Runtime and identifier transmission were not measured.
+LAB 2026-12-19T15:03:16 RELEASE Undo PASS exit=0 checks=0 flagged= reason=Original settings restored. Restart Windows to refresh service state.
+LAB 2026-12-19T15:03:23 AfterUndo compared=13 differences=0 keys=
+LAB 2026-12-19T15:03:23 REBOOT to Restored
+LAB 2026-12-19T15:08:34 START Restored Admin=True PS=5.1.26100.9444 OS=10.0.26300.0
+LAB 2026-12-19T15:08:54 Boot=2026-12-19T15:07:47
+LAB 2026-12-19T15:08:55 Final CDPSvc=Automatic/Running CDPUserSvc=Automatic/Stopped DoSvc=Automatic/Stopped DiagTrack=Automatic/Running dmwappushservice=Manual/Stopped
+LAB 2026-12-19T15:09:04 AfterSecondBoot compared=13 differences=0 keys=
+LAB 2026-12-19T15:09:04 RELEASE Verify INCONCLUSIVE exit=3 checks=0 flagged= reason=No active v2 baseline
+LAB 2026-12-19T15:09:04 RELEASE Undo SKIPPED exit=4 checks=0 flagged= reason=No active v2 transaction. Nothing changed.
+LAB 2026-12-19T15:09:04 RemainingStateFiles=0
+LAB 2026-12-19T15:09:06 COMPLETE

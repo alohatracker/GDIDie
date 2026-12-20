@@ -18,6 +18,7 @@ The journal references the snapshot digest and tracks the highest resource that 
 
 ## Interrupted or incomplete operation
 
+- Starting with v2.1.1, `-Verify` and a repeat Apply on a completed installation report `RecoveryBackup`. A failure means the backup could not be validated against the active journal. Preserve the primary state and journal privately. Verify leaves both copies untouched. If you need to undo the changes and the primary baseline is intact, use `-Undo -Confirm`.
 - First inspect -Verify. A journal in Applying or Restoring state needs recovery. Use -Undo -Confirm to retry reverse-order restoration with the primary baseline. This works after a partial live test too.
 - If the primary is missing or damaged, -Recover -Confirm uses the backup only when the journal and digest match. A missing or corrupt journal or two damaged copies requires manual review. Do not invent original values.
 - ROLLBACK_FAILED retains recovery evidence on a resource conflict. Inspect listed resources privately. For example, a hosts edit made after Apply needs a manual merge. The tool will not replace that edit automatically. Reconcile against the known original, then retry Undo.

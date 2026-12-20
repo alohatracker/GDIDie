@@ -4,7 +4,8 @@
 |---|---|
 | Windows PowerShell 5.1 x64 | Local fixture and smoke tests |
 | PowerShell 7 x64 | Local fixture and smoke tests |
-| Windows 10 x64 and 11 x64 | Intended targets. Elevated end-to-end validation pending |
+| Windows 11 x64 | [Elevated offline VM results](Windows11.md) for v2.1.0 and the preview backup check. The final v2.1.1 build has no full VM run. |
+| Windows 10 x64 | Elevated end-to-end validation pending |
 | Managed devices | Organization policy may override settings. Administrator review required |
 | 32-bit shells and non-Windows hosts | Unsupported for Windows operations |
 
